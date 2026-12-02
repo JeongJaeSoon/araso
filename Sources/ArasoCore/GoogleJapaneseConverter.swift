@@ -22,6 +22,12 @@ public final class GoogleJapaneseConverter: JapaneseConverter {
         self.init(transport: transport)
     }
 
+    /// Whether Google Japanese Input is installed, without starting its converter (the settings
+    /// window offers it only then).
+    nonisolated public static var isInstalled: Bool {
+        FileManager.default.fileExists(atPath: "/Library/Input Methods/GoogleJapaneseInput.app")
+    }
+
     init?(transport: MozcTransport) {
         self.transport = transport
         // The converter starts on demand: the first request may wait for it.
@@ -254,6 +260,7 @@ final class MachMozcTransport: MozcTransport {
 @MainActor
 public final class GoogleJapaneseConverter: JapaneseConverter {
     public init?() { return nil }
+    nonisolated public static var isInstalled: Bool { false }
     public func candidates(for kana: String) -> [ConversionCandidate] { [] }
     public func learn(_ candidate: ConversionCandidate, for kana: String) {}
     public func save() {}
