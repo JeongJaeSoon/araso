@@ -643,9 +643,28 @@ private struct GeneralPane: View {
                                   isOn: binding(\.fullWidthDigits))
                     SeamToggleRow(title: L("Full-width space"), detail: L("A full-width space after Japanese; ⇧Space types the other width."),
                                   isOn: binding(\.fullWidthSpace))
-                    SeamRow(title: L("Kanji candidate order"),
-                            detail: L("Kanji you pick come first next time.")) {
-                        Button(L("Reset…")) { confirmKanji = true }
+                    SeamRow(title: L("Kanji engine")) {
+                        Picker(L("Kanji engine"), selection: Binding(get: { model.settings.japaneseEngine },
+                                                                     set: { model.set(\.japaneseEngine, $0) })) {
+                            Text(L("macOS")).tag("apple")
+                            if GoogleJapaneseConverter.isInstalled || model.settings.japaneseEngine == "google" {
+                                Text(L("Google Japanese Input")).tag("google")
+                            }
+                            Text(verbatim: "AzooKey").tag("azooKey")
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                    if model.settings.japaneseEngine == "google" {
+                        SeamRow(title: L("Kanji candidate order"),
+                                detail: L("Google Japanese Input learns the kanji you pick, and keeps them in its own settings.")) {
+                            EmptyView()
+                        }
+                    } else {
+                        SeamRow(title: L("Kanji candidate order"),
+                                detail: L("Kanji you pick come first next time.")) {
+                            Button(L("Reset…")) { confirmKanji = true }
+                        }
                     }
                 }
             }
